@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""
+SPECTRA CLI
+"""
+
+import sys
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+sys.path.insert(0, str(ROOT))
+
+def main():
+    if len(sys.argv) < 2:
+        from spectra import main as tui
+        tui()
+        return
+    
+    cmd = sys.argv[1].lower()
+    
+    if cmd == "configure":
+        from config.wizard import run_config_wizard
+        run_config_wizard()
+    
+    elif cmd == "doctor":
+        print("SPECTRA Doctor")
+        print("==============\n")
+        print(f"[+] Python: {sys.version.split()[0]}")
+        
+        from dotenv import load_dotenv
+        load_dotenv()
+        
+        keys = ["GEMINI_API_KEY", "OPENAI_API_KEY", "ANTHROPIC_API_KEY"]
+        has = any(os.getenv(k) for k in keys)
+        
+        print(f"[{'+' if has else '!'}] API key: {'OK' if has else 'MISSING'}")
+        print(f"[{'+' if (ROOT/'venv').exists() else '!'}] Venv: {'OK' if (ROOT/'venv').exists() else 'MISSING'}")
+        
+        if has and (ROOT/'venv').exists():
+            print("\n[✓] Ready!")
+        else:
+            print("\n[! ] Run: spectra configure")
+    
+    elif cmd in ["help", "--help"]:
+        print("""
+SPECTRA - AI Security Framework
+
+  spectra                 Launch TUI
+  spectra configure       Setup wizard
+  spectra doctor          Check env
+  spectra help            This help
+""")
+    
+    else:
+        print(f"Unknown: {cmd}")
+        print("Run 'spectra help'")
+
+if __name__ == "__main__":
+    main()
